@@ -1,4 +1,6 @@
-﻿namespace Hotel
+﻿using Hotel.Objects;
+
+namespace Hotel
 {
     internal class Program
     {
@@ -48,7 +50,7 @@
             }
         }
 
-        static void GuestSignInMenu()
+        static void GuestSignInMenu(HotelManager hotelManager)
         {
             Console.WriteLine("1 - Registracija");
             Console.WriteLine("2 - Prijava");
@@ -62,11 +64,132 @@
                 Console.Write("\n");
                 if (user_input == "1")
                 {
+                    Console.Write("Unesite ime: ");
+                    string name = Console.ReadLine();
 
+                    Console.Write("Unesite prezime: ");
+                    string surname = Console.ReadLine();
+
+                    Console.Write("Unesite datum rođenja: ");
+                    string date_string = Console.ReadLine();
+
+                    Console.Write("Unesite email: ");
+                    string email = Console.ReadLine();
+
+                    Console.Write("Unesite lozinku: ");
+                    string password = Console.ReadLine();
+
+                    Console.Write("Potvrdite radnju (y ili n): ");
+                    string confirmation = Console.ReadLine();
+
+                    if (confirmation != "y" && confirmation != "yes")
+                    {
+                        Console.WriteLine("Odustajem...\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(name))
+                    {
+                        Console.WriteLine("Ime ne može biti prazno!\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(surname))
+                    {
+                        Console.WriteLine("Prezime ne može biti prazno!\n");
+                        continue;
+                    }
+
+                    DateOnly date = new DateOnly();
+                    try
+                    {
+                        date = DateOnly.ParseExact(date_string, "yyyy-MM-dd");
+                    }
+
+                    catch
+                    {
+                        Console.WriteLine("Točan oblik datuma je YYYY-MM-DD!\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(email))
+                    {
+                        Console.WriteLine("Email ne može biti prazan!\n");
+                        continue;
+                    }
+
+                    if (hotelManager.guests.Any(a => a.email == email))
+                    {
+                        Console.WriteLine("Email već postoji!\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(password))
+                    {
+                        Console.WriteLine("Lozinka ne može biti prazna!\n");
+                        continue;
+                    }
+
+                    if (password.Length < 6)
+                    {
+                        Console.WriteLine("Minimalna duljina lozinke je 6 znakova!\n");
+                        continue;
+                    }
+
+                    Guest guest = new Guest(name, surname, date, email, password);
+                    hotelManager.guests.Add(guest);
+
+                    Console.WriteLine("Gost uspješno dodan!\n");
                 }
 
                 else if (user_input == "2")
                 {
+                    Console.Write("Unesite email: ");
+                    string email = Console.ReadLine();
+
+                    Console.Write("Unesite lozinku: ");
+                    string password = Console.ReadLine();
+
+                    Console.Write("Potvrdite radnju (y ili n): ");
+                    string confirmation = Console.ReadLine();
+
+                    if (confirmation != "y" && confirmation != "yes")
+                    {
+                        Console.WriteLine("Odustajem...\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(email))
+                    {
+                        Console.WriteLine("Email ne može biti prazan!\n");
+                        continue;
+                    }
+
+                    if (!hotelManager.guests.Any(a => a.email == email))
+                    {
+                        Console.WriteLine("Email ne postoji!\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(password))
+                    {
+                        Console.WriteLine("Lozinka ne može biti prazna!\n");
+                        continue;
+                    }
+
+                    if (password.Length < 6)
+                    {
+                        Console.WriteLine("Minimalna duljina lozinke je 6 znakova!\n");
+                        continue;
+                    }
+
+                    if (!hotelManager.guests.Any(a => a.password == password))
+                    {
+                        Console.WriteLine("Netočna lozinka!\n");
+                        continue;
+                    }
+
+                    Console.WriteLine("Uspješna prijava!\n");
                     GuestMenu();
                 }
 
@@ -222,6 +345,8 @@
 
         static void MainMenu()
         {
+            HotelManager hotelManager = new HotelManager();
+
             Console.WriteLine("1 - Gosti");
             Console.WriteLine("2 - Rezervacije");
             Console.WriteLine("3 - Sobe");
@@ -236,7 +361,7 @@
                 Console.Write("\n");
                 if (user_input == "1")
                 {
-                    GuestSignInMenu();
+                    GuestSignInMenu(hotelManager);
                 }
 
                 else if (user_input == "2")
