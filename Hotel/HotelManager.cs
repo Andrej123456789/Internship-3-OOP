@@ -87,5 +87,12 @@ namespace Hotel
                 .Where(r => r.roomId == roomId)
                 .ToList();
         }
+
+        public List<Reservation> GetAllReservations()
+        {
+            return reserations
+                .OrderBy(r => r.firstDay)
+                .ToList();
+        }
     }
 }

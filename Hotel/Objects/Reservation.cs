@@ -20,8 +20,8 @@ namespace Hotel.Objects
         public Guid roomId { get; set; }
         public DateOnly firstDay { get; set; }
         public DateOnly lastDay { get; set; }
-        public int stays { get; init; }
-        public int totalPrice { get; init; }
+        public int stays { get; set; }
+        public int totalPrice { get; set; }
         public Status status { get; set; }
 
         public Reservation(Guid guestId, Guid roomId, DateOnly firstDay, DateOnly lastDay, int room_price)
@@ -34,7 +34,7 @@ namespace Hotel.Objects
             this.roomId = roomId;
             this.firstDay = firstDay;
             this.lastDay = lastDay;
-            stays = lastDay.Day - firstDay.Day;
+            stays = lastDay.DayNumber - firstDay.DayNumber;
             totalPrice = room_price * stays;
             status = Status.Confirmed;
         }

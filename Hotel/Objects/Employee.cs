@@ -22,6 +22,7 @@ namespace Hotel.Objects
         public Guid id { get; init; }
         public DateTime creationDate { get; init; }
         public DateTime updateTime { get; set; }
+        public Guid shiftId { get; set; }
         public Sex sex { get; set; }
         public Position position { get; set; }
     }
