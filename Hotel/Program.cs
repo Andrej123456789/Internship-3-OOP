@@ -22,65 +22,45 @@ namespace Hotel
 
             /* ---------------------------------- */
 
-            var room1 = new Room
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                number = 101,
-                floor = 1,
-                category = Category.Standard,
-                capacity = 2,
-                pricePerNight = 80
-            };
+            var room1 = new Room(
+                101,
+                1,
+                Category.Standard,
+                2,
+                80
+            );
 
-            var room2 = new Room
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                number = 102,
-                floor = 1,
-                category = Category.Standard,
-                capacity = 2,
-                pricePerNight = 90
-            };
+            var room2 = new Room(
+                102,
+                1,
+                Category.Standard,
+                2,
+                90
+            );
 
-            var room3 = new Room
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                number = 201,
-                floor = 2,
-                category = Category.Deluxe,
-                capacity = 3,
-                pricePerNight = 150
-            };
+            var room3 = new Room(
+                201,
+                2,
+                Category.Deluxe,
+                3,
+                150
+            );
 
-            var room4 = new Room
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                number = 202,
-                floor = 2,
-                category = Category.Deluxe,
-                capacity = 4,
-                pricePerNight = 180
-            };
+            var room4 = new Room(
+                202,
+                2,
+                Category.Deluxe,
+                4,
+                180
+            );
 
-            var room5 = new Room
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                number = 301,
-                floor = 3,
-                category = Category.Suite,
-                capacity = 5,
-                pricePerNight = 300
-            };
+            var room5 = new Room(
+                301,
+                3,
+                Category.Suite,
+                5,
+                300
+            );
 
             hotelManager.rooms.AddRange(new[]
             {
@@ -375,91 +355,86 @@ namespace Hotel
                     Console.Write("Odaberite opciju: ");
 
                     string choice = Console.ReadLine();
-                    switch (choice)
+                    if (choice == "1")
                     {
-                        case "1":
-                            {
-                                Console.Write("Unesite broj sobe: ");
-                                if (!int.TryParse(Console.ReadLine(), out int number))
-                                {
-                                    Console.WriteLine("Broj sobe mora biti broj!\n");
-                                    break;
-                                }
+                        Console.Write("Unesite broj sobe: ");
+                        if (!int.TryParse(Console.ReadLine(), out int number))
+                        {
+                            Console.WriteLine("Broj sobe mora biti broj!\n");
+                            continue;
+                        }
 
-                                var room = hotelManager.FindRoomByNumber(number);
-                                if (room != null)
-                                {
-                                    int reservationCount = hotelManager.GetRoomReservationCount(room.id);
-                                    Console.WriteLine(
-                                        $"[{room.id}] Soba {room.number} | " +
-                                        $"{room.floor}. kat | {room.category} | " +
-                                        $"{room.capacity} osobe | " +
-                                        $"{room.pricePerNight},00 €/noć | " +
-                                        $"broj rezervacija: {reservationCount}\n"
-                                    );
-                                }
+                        var room = hotelManager.FindRoomByNumber(number);
+                        if (room != null)
+                        {
+                            int reservationCount = hotelManager.GetRoomReservationCount(room.id);
+                            Console.WriteLine(
+                                $"[{room.id}] Soba {room.number} | " +
+                                $"{room.floor}. kat | {room.category} | " +
+                                $"{room.capacity} osobe | " +
+                                $"{room.pricePerNight},00 €/noć | " +
+                                $"broj rezervacija: {reservationCount}\n"
+                            );
+                        }
 
-                                else
-                                {
-                                    Console.WriteLine("Soba nije pronađena!\n");
-                                }
+                        else
+                        {
+                            Console.WriteLine("Soba nije pronađena!\n");
+                        }
+                    }
 
+                    else if (choice == "2")
+                    {
+                        Console.WriteLine("1. Standard");
+                        Console.WriteLine("2. Deluxe");
+                        Console.WriteLine("3. Suite");
+                        Console.Write("Odaberite kategoriju: ");
+
+                        string categoryChoice = Console.ReadLine();
+                        Category category = Category.Standard;
+
+                        switch (categoryChoice)
+                        {
+                            case "1":
+                                category = Category.Standard;
                                 break;
+                            case "2":
+                                category = Category.Deluxe;
+                                break;
+                            case "3":
+                                category = Category.Suite;
+                                break;
+                            default:
+                                Console.WriteLine("Neispravan odabir!\n");
+                                break;
+                        }
+
+                        if (categoryChoice == "1" || categoryChoice == "2" || categoryChoice == "3")
+                        {
+                            var filteredRooms = hotelManager.FindRoomsByCategory(category);
+                            if (filteredRooms.Count == 0)
+                            {
+                                Console.WriteLine("Nema soba u odabranoj kategoriji!\n");
+                                continue;
                             }
 
-                        case "2":
+                            foreach (var r in filteredRooms)
                             {
-                                Console.WriteLine("1. Standard");
-                                Console.WriteLine("2. Deluxe");
-                                Console.WriteLine("3. Suite");
-                                Console.Write("Odaberite kategoriju: ");
-
-                                string categoryChoice = Console.ReadLine();
-                                Category category = Category.Standard;
-
-                                switch (categoryChoice)
-                                {
-                                    case "1":
-                                        category = Category.Standard;
-                                        break;
-                                    case "2":
-                                        category = Category.Deluxe;
-                                        break;
-                                    case "3":
-                                        category = Category.Suite;
-                                        break;
-                                    default:
-                                        Console.WriteLine("Neispravan odabir!\n");
-                                        break;
-                                }
-
-                                if (categoryChoice == "1" || categoryChoice == "2" || categoryChoice == "3")
-                                {
-                                    var filteredRooms = hotelManager.FindRoomsByCategory(category);
-                                    if (filteredRooms.Count == 0)
-                                    {
-                                        Console.WriteLine("Nema soba u odabranoj kategoriji!\n");
-                                    }
-
-                                    foreach (var r in filteredRooms)
-                                    {
-                                        int reservationCount = hotelManager.GetRoomReservationCount(r.id);
-                                        Console.WriteLine(
-                                            $"[{r.id}] Soba {r.number} | " +
-                                            $"{r.floor}. kat | {r.category} | " +
-                                            $"{r.capacity} osobe | " +
-                                            $"{r.pricePerNight},00 €/noć | " +
-                                            $"broj rezervacija: {reservationCount}\n"
-                                        );
-                                    }
-                                }
-
-                                break;
+                                int reservationCount = hotelManager.GetRoomReservationCount(r.id);
+                                Console.WriteLine(
+                                    $"[{r.id}] Soba {r.number} | " +
+                                    $"{r.floor}. kat | {r.category} | " +
+                                    $"{r.capacity} osobe | " +
+                                    $"{r.pricePerNight},00 €/noć | " +
+                                    $"broj rezervacija: {reservationCount}\n"
+                                );
                             }
+                        }
+                    }
 
-                        default:
-                            Console.WriteLine("Neispravna opcija!\n");
-                            break;
+                    else
+                    {
+                        Console.WriteLine("Neispravna opcija!\n");
                     }
                 }
 
@@ -849,126 +824,122 @@ namespace Hotel
                     Console.Write("Odaberite opciju: ");
 
                     string choice = Console.ReadLine();
-                    switch (choice)
+                    if (choice == "1")
                     {
-                        case "1":
+                        Console.Write("Unesite ID rezervacije: ");
+                        if (!Guid.TryParse(Console.ReadLine(), out Guid reservationId))
+                        {
+                            Console.WriteLine("Neispravan ID rezervacije!\n");
+                            break;
+                        }
+
+                        var reservation = hotelManager.FindReservation(reservationId);
+                        if (reservation != null)
+                        {
+                            var guest = hotelManager.FindGuest(reservation.guestId);
+                            var room = hotelManager.FindRoom(reservation.roomId);
+
+                            if (guest != null && room != null)
                             {
-                                Console.Write("Unesite ID rezervacije: ");
-                                if (!Guid.TryParse(Console.ReadLine(), out Guid reservationId))
+                                string status = reservation.status switch
                                 {
-                                    Console.WriteLine("Neispravan ID rezervacije!\n");
-                                    break;
-                                }
+                                    Status.Confirmed => "Potvrđena",
+                                    Status.Canceled => "Otkazana",
+                                    Status.Completed => "Završena",
+                                    _ => "Nepoznat status"
+                                };
 
-                                var reservation = hotelManager.FindReservation(reservationId);
-                                if (reservation != null)
+                                Console.WriteLine(
+                                    $"[{reservation.id}] " +
+                                    $"{guest.name} {guest.surname} | " +
+                                    $"Soba {room.number} ({room.category}) | " +
+                                    $"{reservation.firstDay:yyyy-MM-dd} -> {reservation.lastDay:yyyy-MM-dd} | " +
+                                    $"{reservation.stays} noći | " +
+                                    $"{reservation.totalPrice},00 € | " +
+                                    $"{status}\n"
+                                );
+                            }
+
+                            else
+                            {
+                                Console.WriteLine("Podaci o gostu ili sobi nisu pronađeni!\n");
+                            }
+                        }
+
+                        else
+                        {
+                            Console.WriteLine("Rezervacija nije pronađena!\n");
+                        }
+                    }
+
+                    else if (choice == "2")
+                    {
+                        Console.Write("Unesite prezime gosta: ");
+                        string lastName = Console.ReadLine();
+
+                        var matchingGuests = hotelManager.guests
+                            .Where(g => g.surname.Equals(
+                                lastName,
+                                StringComparison.OrdinalIgnoreCase))
+                            .ToList();
+
+                        if (matchingGuests.Count == 0)
+                        {
+                            Console.WriteLine("Gost s unesenim prezimenom nije pronađen!\n");
+                            break;
+                        }
+
+                        foreach (var guest in matchingGuests)
+                        {
+                            var guestReservations = hotelManager.GetGuestReservations(guest.id);
+                            if (guestReservations.Count == 0)
+                            {
+                                Console.WriteLine(
+                                    $"\nGost {guest.name} {guest.surname} nema rezervacija!\n"
+                                );
+
+                                continue;
+                            }
+
+                            foreach (var reservation in guestReservations)
+                            {
+                                var room = hotelManager.FindRoom(reservation.roomId);
+                                if (room != null)
                                 {
-                                    var guest = hotelManager.FindGuest(reservation.guestId);
-                                    var room = hotelManager.FindRoom(reservation.roomId);
-
-                                    if (guest != null && room != null)
+                                    string status = reservation.status switch
                                     {
-                                        string status = reservation.status switch
-                                        {
-                                            Status.Confirmed => "Potvrđena",
-                                            Status.Canceled => "Otkazana",
-                                            Status.Completed => "Završena",
-                                            _ => "Nepoznat status"
-                                        };
+                                        Status.Confirmed => "Potvrđena",
+                                        Status.Canceled => "Otkazana",
+                                        Status.Completed => "Završena",
+                                        _ => "Nepoznat status"
+                                    };
 
-                                        Console.WriteLine(
-                                            $"[{reservation.id}] " +
-                                            $"{guest.name} {guest.surname} | " +
-                                            $"Soba {room.number} ({room.category}) | " +
-                                            $"{reservation.firstDay:yyyy-MM-dd} -> {reservation.lastDay:yyyy-MM-dd} | " +
-                                            $"{reservation.stays} noći | " +
-                                            $"{reservation.totalPrice},00 € | " +
-                                            $"{status}\n"
-                                        );
-                                    }
+                                    Console.WriteLine(
+                                        $"[{reservation.id}] " +
+                                        $"{guest.name} {guest.surname} | " +
+                                        $"Soba {room.number} ({room.category}) | " +
+                                        $"{reservation.firstDay:yyyy-MM-dd} -> {reservation.lastDay:yyyy-MM-dd} | " +
+                                        $"{reservation.stays} noći | " +
+                                        $"{reservation.totalPrice},00 € | " +
+                                        $"{status}"
+                                    );
 
-                                    else
-                                    {
-                                        Console.WriteLine("Podaci o gostu ili sobi nisu pronađeni!\n");
-                                    }
+                                    Console.WriteLine();
                                 }
 
                                 else
                                 {
-                                    Console.WriteLine("Rezervacija nije pronađena!\n");
+                                    Console.WriteLine($"Soba za rezervaciju {reservation.id} nije pronađena!\n");
                                 }
-
-                                break;
                             }
+                        }
 
-                        case "2":
-                            {
-                                Console.Write("Unesite prezime gosta: ");
-                                string lastName = Console.ReadLine();
+                        break;
+                    }
 
-                                var matchingGuests = hotelManager.guests
-                                    .Where(g => g.surname.Equals(
-                                        lastName,
-                                        StringComparison.OrdinalIgnoreCase))
-                                    .ToList();
-
-                                if (matchingGuests.Count == 0)
-                                {
-                                    Console.WriteLine("Gost s unesenim prezimenom nije pronađen!\n");
-                                    break;
-                                }
-
-                                foreach (var guest in matchingGuests)
-                                {
-                                    var guestReservations = hotelManager.GetGuestReservations(guest.id);
-                                    if (guestReservations.Count == 0)
-                                    {
-                                        Console.WriteLine(
-                                            $"\nGost {guest.name} {guest.surname} nema rezervacija!\n"
-                                        );
-
-                                        continue;
-                                    }
-
-                                    foreach (var reservation in guestReservations)
-                                    {
-                                        var room = hotelManager.FindRoom(reservation.roomId);
-                                        if (room != null)
-                                        {
-                                            string status = reservation.status switch
-                                            {
-                                                Status.Confirmed => "Potvrđena",
-                                                Status.Canceled => "Otkazana",
-                                                Status.Completed => "Završena",
-                                                _ => "Nepoznat status"
-                                            };
-
-                                            Console.WriteLine(
-                                                $"[{reservation.id}] " +
-                                                $"{guest.name} {guest.surname} | " +
-                                                $"Soba {room.number} ({room.category}) | " +
-                                                $"{reservation.firstDay:yyyy-MM-dd} -> {reservation.lastDay:yyyy-MM-dd} | " +
-                                                $"{reservation.stays} noći | " +
-                                                $"{reservation.totalPrice},00 € | " +
-                                                $"{status}"
-                                            );
-
-                                            Console.WriteLine();
-                                        }
-
-                                        else
-                                        {
-                                            Console.WriteLine($"Soba za rezervaciju {reservation.id} nije pronađena!\n");
-                                        }
-                                    }
-                                }
-
-                                break;
-                            }
-
-                        default:
-                            Console.WriteLine("Neispravna opcija!\n");
-                            break;
+                    else
+                    {
+                        Console.WriteLine("Neispravna opcija!\n");
                     }
                 }
 
@@ -1070,7 +1041,7 @@ namespace Hotel
                         break;
                     }
 
-                    var reservation = hotelManager.FindReservation(reservationId)
+                    var reservation = hotelManager.FindReservation(reservationId);
                     if (reservation == null)
                     {
                         Console.WriteLine("Rezervacija nije pronađena!\n");
@@ -1128,7 +1099,7 @@ namespace Hotel
             }
         }
 
-        static void RoomMenu()
+        static void RoomMenu(HotelManager hotelManager)
         {
             Console.WriteLine("1 - Prikaz svih soba");
             Console.WriteLine("2 - Dodavanje nove sobe");
@@ -1144,22 +1115,256 @@ namespace Hotel
                 Console.Write("\n");
                 if (user_input == "1")
                 {
+                    if (hotelManager.rooms.Count == 0)
+                    {
+                        Console.WriteLine("Nema dostupnih soba!\n");
+                        continue;
+                    }
 
+                    foreach (Room room in hotelManager.rooms)
+                    {
+                        int reservationCount = hotelManager.GetRoomReservationCount(room.id);
+
+                        Console.WriteLine(
+                            $"[{room.id}] Soba {room.number} | " +
+                            $"{room.floor}. kat | " +
+                            $"{room.category} | " +
+                            $"{room.capacity} osobe | " +
+                            $"{room.pricePerNight},00 €/noć | " +
+                            $"broj rezervacija: {reservationCount}"
+                        );
+                    }
                 }
 
                 else if (user_input == "2")
                 {
+                    Console.Write("Unesite broj sobe: ");
+                    if (!int.TryParse(Console.ReadLine(), out int number))
+                    {
+                        Console.WriteLine("Neispravan unos broja sobe!\n");
+                        continue;
+                    }
 
+                    if (hotelManager.FindRoomByNumber(number) != null)
+                    {
+                        Console.WriteLine("Soba s tim brojem već postoji!\n");
+                        continue;
+                    }
+
+                    Console.Write("Unesite kat: ");
+                    if (!int.TryParse(Console.ReadLine(), out int floor))
+                    {
+                        Console.WriteLine("Neispravan unos kata!\n");
+                        continue;
+                    }
+
+                    Console.WriteLine("\nOdaberite kategoriju:");
+                    Console.WriteLine("1. Standard");
+                    Console.WriteLine("2. Deluxe");
+                    Console.WriteLine("3. Suite");
+                    Console.Write("Odabir: ");
+
+                    Category category;
+
+                    switch (Console.ReadLine())
+                    {
+                        case "1":
+                            category = Category.Standard;
+                            break;
+
+                        case "2":
+                            category = Category.Deluxe;
+                            break;
+
+                        case "3":
+                            category = Category.Suite;
+                            break;
+
+                        default:
+                            Console.WriteLine("Neispravna kategorija!\n");
+                            continue;
+                    }
+
+                    Console.Write("\nUnesite kapacitet (broj osoba): ");
+                    int capacity = int.Parse(Console.ReadLine());
+
+                    Console.Write("Unesite cijenu noćenja (€): ");
+                    int pricePerNight = int.Parse(Console.ReadLine());
+
+                    Console.Write("\nPotvrdite radnju (y ili n): ");
+                    string confirmation = Console.ReadLine();
+
+                    if (confirmation != "y" && confirmation != "yes")
+                    {
+                        Console.WriteLine("Odustajem...\n");
+                        continue;
+                    }
+
+                    Room newRoom = new Room(number, floor, category, capacity, pricePerNight);
+
+                    hotelManager.rooms.Add(newRoom);
+                    Console.WriteLine("\nSoba je uspješno dodana!");
                 }
 
                 else if (user_input == "3")
                 {
-                    
+                    Console.WriteLine("1. Pretraživanje po broju sobe");
+                    Console.WriteLine("2. Pretraživanje po kategoriji");
+                    Console.Write("\nOdaberite način pretraživanja: ");
+
+                    string choice = Console.ReadLine();
+
+                    if (choice == "1")
+                    {
+                        Console.Write("\nUnesite broj sobe: ");
+                        if (!int.TryParse(Console.ReadLine(), out int number))
+                        {
+                            Console.WriteLine("Neispravan unos!\n");
+                            continue;
+                        }
+
+                        Room? room = hotelManager.FindRoomByNumber(number);
+                        if (room == null)
+                        {
+                            Console.WriteLine("Soba nije pronađena!\n");
+                            continue;
+                        }
+
+                        int reservationCount = hotelManager.GetRoomReservationCount(room.id);
+
+                        Console.WriteLine(
+                            $"[{room.id}] Soba {room.number} | " +
+                            $"{room.floor}. kat | " +
+                            $"{room.category} | " +
+                            $"{room.capacity} osobe | " +
+                            $"{room.pricePerNight},00 €/noć | " +
+                            $"broj rezervacija: {reservationCount}"
+                        );
+                    }
+
+                    else if (choice == "2")
+                    {
+                        Console.WriteLine("\nOdaberite kategoriju:");
+                        Console.WriteLine("1. Standard");
+                        Console.WriteLine("2. Deluxe");
+                        Console.WriteLine("3. Suite");
+                        Console.Write("\nOdabir: ");
+
+                        Category category;
+
+                        switch (Console.ReadLine())
+                        {
+                            case "1":
+                                category = Category.Standard;
+                                break;
+
+                            case "2":
+                                category = Category.Deluxe;
+                                break;
+
+                            case "3":
+                                category = Category.Suite;
+                                break;
+
+                            default:
+                                Console.WriteLine("Neispravna kategorija!\n");
+                                continue;
+                        }
+
+                        List<Room> foundRooms = hotelManager.FindRoomsByCategory(category);
+                        if (foundRooms.Count == 0)
+                        {
+                            Console.WriteLine("\nNema soba u odabranoj kategoriji!\n");
+                            break;
+                        }
+
+                        foreach (Room foundRoom in foundRooms)
+                        {
+                            int count = hotelManager.GetRoomReservationCount(foundRoom.id);
+
+                            Console.WriteLine(
+                                $"[{foundRoom.id}] Soba {foundRoom.number} | " +
+                                $"{foundRoom.floor}. kat | " +
+                                $"{foundRoom.category} | " +
+                                $"{foundRoom.capacity} osobe | " +
+                                $"{foundRoom.pricePerNight},00 €/noć | " +
+                                $"broj rezervacija: {count}"
+                            );
+                        }
+                    }
+
+                    else
+                    {
+                        Console.WriteLine("Neispravan odabir!\n");
+                    }
                 }
 
                 else if (user_input == "4")
                 {
+                    Console.WriteLine("1. Brisanje po ID-u");
+                    Console.WriteLine("2. Brisanje po broju sobe");
+                    Console.Write("\nOdaberite način brisanja: ");
 
+                    Room? room = null;
+
+                    string choice = Console.ReadLine();
+                    if (choice == "1")
+                    {
+                        Console.Write("\nUnesite ID sobe: ");
+
+                        if (!Guid.TryParse(Console.ReadLine(), out Guid roomId))
+                        {
+                            Console.WriteLine("Neispravan ID!\n");
+                            continue;
+                        }
+
+                        room = hotelManager.FindRoom(roomId);
+                    }
+
+                    else if (choice == "2")
+                    {
+                        Console.Write("\nUnesite broj sobe: ");
+
+                        if (!int.TryParse(Console.ReadLine(), out int number))
+                        {
+                            Console.WriteLine("Neispravan broj sobe!\n");
+                            continue;
+                        }
+
+                        room = hotelManager.FindRoomByNumber(number);
+                    }
+
+                    else
+                    {
+                        Console.WriteLine("Neispravan odabir!\n");
+                    }
+
+                    if (room == null)
+                    {
+                        Console.WriteLine("\nSoba nije pronađena!\n");
+                        continue;
+                    }
+
+                    int confirmedReservations = hotelManager.GetConfirmedRoomReservationCount(room.id);
+                    if (confirmedReservations > 0)
+                    {
+                        Console.WriteLine("\nNije moguće obrisati sobu!");
+                        Console.WriteLine($"Soba ima {confirmedReservations} potvrđenih rezervacija.\n");
+
+                        continue;
+                    }
+
+                    Console.Write("\nPotvrdite radnju (y ili n): ");
+                    string confirmation = Console.ReadLine();
+
+                    if (confirmation != "y" && confirmation != "yes")
+                    {
+                        Console.WriteLine("Odustajem...\n");
+                        continue;
+                    }
+
+                    hotelManager.rooms.Remove(room);
+                    Console.WriteLine("Soba je uspješno obrisana!\n");
                 }
 
                 else if (user_input == "5")
@@ -1240,7 +1445,7 @@ namespace Hotel
 
                 else if (user_input == "3")
                 {
-                    RoomMenu();
+                    RoomMenu(hotelManager);
                 }
 
                 else if (user_input == "4")
