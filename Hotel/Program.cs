@@ -59,7 +59,83 @@ namespace Hotel
 
                 else if (user_input == "2")
                 {
+                    Console.Write("Unesite datum dolaska: ");
+                    string date_string = Console.ReadLine();
 
+                    Console.Write("Unesite datum odlaska: ");
+                    string date_string2 = Console.ReadLine();
+
+                    DateOnly firstDay;
+                    if (!DateOnly.TryParseExact(date_string, "yyyy-MM-dd", out firstDay))
+                    {
+                        Console.WriteLine("Točan oblik datuma je YYYY-MM-DD!\n");
+                        continue;
+                    }
+
+                    DateOnly lastDay;
+                    if (!DateOnly.TryParseExact(date_string, "yyyy-MM-dd", out lastDay))
+                    {
+                        Console.WriteLine("Točan oblik datuma je YYYY-MM-DD!\n");
+                        continue;
+                    }
+
+                    var availableRooms = hotelManager.rooms
+                        .Where(room => !hotelManager.reserations.Any(r =>
+                            r.roomId == room.id &&
+                            firstDay < r.firstDay &&
+                            lastDay > r.lastDay
+                        ))
+                        .ToList();
+
+                    if (availableRooms.Count == 0)
+                    {
+                        Console.WriteLine("Nema slobodnih soba!\n");
+                        continue;
+                    }
+
+                    foreach (var room in availableRooms)
+                    {
+                        int reservationCount = hotelManager.reserations.Count(r => r.roomId == room.id);
+
+                        Console.WriteLine(
+                            $"[{room.id}] Soba {room.number} | " +
+                            $"{room.floor}. kat | " +
+                            $"{room.category} | " +
+                            $"{room.capacity} osobe | " +
+                            $"{room.pricePerNight:N2} €/noć | " +
+                            $"broj rezervacija: {reservationCount}"
+                        );
+                    }
+
+                    Console.Write("Unesite ID sobe: ");
+                    string roomId = Console.ReadLine();
+
+                    if (!Guid.TryParse(roomId, out Guid id))
+                    {
+                        Console.WriteLine("Netočan oblik ID-a");
+                        continue;
+                    }
+
+                    var selected_room = hotelManager.rooms.FirstOrDefault(room => room.id == id);
+                    if (selected_room == null)
+                    {
+                        Console.WriteLine("Soba ne postoji!\n");
+                        continue;
+                    }
+
+                    Console.Write("Potvrdite radnju (y ili n): ");
+                    string confirmation = Console.ReadLine();
+
+                    if (confirmation != "y" && confirmation != "yes")
+                    {
+                        Console.WriteLine("Odustajem...\n");
+                        continue;
+                    }
+
+                    Reservation reservation = new Reservation(guestId, selected_room.id, firstDay, lastDay, selected_room.pricePerNight);
+                    hotelManager.reserations.Add(reservation);
+
+                    Console.WriteLine("Rezervacija uspješno stvorena!\n");
                 }
 
                 else if (user_input == "3")

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace Hotel.Objects
@@ -22,5 +23,20 @@ namespace Hotel.Objects
         public int stays { get; init; }
         public int totalPrice { get; init; }
         public Status status { get; set; }
+
+        public Reservation(Guid guestId, Guid roomId, DateOnly firstDay, DateOnly lastDay, int room_price)
+        {
+            id = Guid.NewGuid();
+            creationDate = DateTime.Now;
+            updateTime = DateTime.Now;
+
+            this.guestId = guestId;
+            this.roomId = roomId;
+            this.firstDay = firstDay;
+            this.lastDay = lastDay;
+            stays = lastDay.Day - firstDay.Day;
+            totalPrice = room_price * stays;
+            status = Status.Confirmed;
+        }
     }
 }
