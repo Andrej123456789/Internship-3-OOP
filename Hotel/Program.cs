@@ -4,7 +4,7 @@ namespace Hotel
 {
     internal class Program
     {
-        static void GuestMenu()
+        static void GuestMenu(HotelManager hotelManager, Guid guestId)
         {
             Console.WriteLine("1 - Moje rezervacije");
             Console.WriteLine("2 - Nova rezervacija");
@@ -20,7 +20,41 @@ namespace Hotel
                 Console.Write("\n");
                 if (user_input == "1")
                 {
+                    var reservations = hotelManager.reserations
+                        .Where(r => r.guestId == guestId)
+                        .OrderBy(r => r.firstDay)
+                        .ToList();
 
+                    if (reservations.Count == 0)
+                    {
+                        Console.WriteLine("Nemate rezervacija.");
+                        return;
+                    }
+
+                    foreach (var reservation in reservations)
+                    {
+                        var room = hotelManager.rooms
+                            .FirstOrDefault(r => r.id == reservation.roomId);
+
+                        if (room == null)
+                            continue;
+
+                        string status = reservation.status switch
+                        {
+                            Status.Confirmed => "Potvrđena",
+                            Status.Canceled => "Otkazana",
+                            Status.Completed => "Završena",
+                            _ => "Nepoznato"
+                        };
+
+                        Console.WriteLine(
+                            $"[{reservation.id}] Soba {room.number} ({room.category}) | " +
+                            $"{reservation.firstDay:yyyy-MM-dd} -> {reservation.lastDay:yyyy-MM-dd} | " +
+                            $"{reservation.stays} noći | " +
+                            $"{reservation.totalPrice:F2} € | " +
+                            $"{status}"
+                        );
+                    }
                 }
 
                 else if (user_input == "2")
@@ -183,14 +217,15 @@ namespace Hotel
                         continue;
                     }
 
-                    if (!hotelManager.guests.Any(a => a.password == password))
+                    var guest = hotelManager.guests.FirstOrDefault(a => a.password == password);
+                    if (guest == null)
                     {
                         Console.WriteLine("Netočna lozinka!\n");
                         continue;
                     }
 
                     Console.WriteLine("Uspješna prijava!\n");
-                    GuestMenu();
+                    GuestMenu(hotelManager, guest.id);
                 }
 
                 else if (user_input == "3")
