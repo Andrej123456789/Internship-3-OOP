@@ -11,6 +11,7 @@ namespace Hotel.Objects
         Canceled,
         Completed,
     }
+
     public class Reservation
     {
         public Guid id { get; init; }

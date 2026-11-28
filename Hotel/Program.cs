@@ -105,23 +105,15 @@ namespace Hotel
 
             /* ---------------------------------- */
 
-            var morningShift = new Shift
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                type = ShiftType.Morning,
-                date = today
-            };
+            var morningShift = new Shift(
+                ShiftType.Morning,
+                today
+            );
 
-            var afternoonShift = new Shift
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                type = ShiftType.Afternoon,
-                date = today
-            };
+            var afternoonShift = new Shift(
+                ShiftType.Afternoon,
+                today
+            );
 
             hotelManager.shifts.AddRange(new[]
             {
@@ -131,83 +123,59 @@ namespace Hotel
 
             /* ---------------------------------- */
 
-            var employee1 = new Employee
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                name = "Petar",
-                surname = "Peric",
-                birthDay = new DateOnly(1985, 4, 10),
-                sex = Sex.Male,
-                position = Position.Receptionist,
-                shiftId = morningShift.id
-            };
+            var employee1 = new Employee(
+                "Petar",
+                "Peric",
+                new DateOnly(1985, 4, 10),
+                morningShift.id,
+                Sex.Male,
+                Position.Receptionist
+            );
 
-            var employee2 = new Employee
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                name = "Luka",
-                surname = "Basic",
-                birthDay = new DateOnly(1990, 2, 5),
-                sex = Sex.Male,
-                position = Position.Valet,
-                shiftId = morningShift.id
-            };
+            var employee2 = new Employee(
+                "Luka",
+                "Basic",
+                new DateOnly(1990, 2, 5),
+                morningShift.id,
+                Sex.Male,
+                Position.Valet
+            );
 
-            var employee3 = new Employee
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                name = "Ante",
-                surname = "Knez",
-                birthDay = new DateOnly(1980, 6, 14),
-                sex = Sex.Male,
-                position = Position.Chef,
-                shiftId = morningShift.id
-            };
+            var employee3 = new Employee(
+                "Ante",
+                "Knez",
+                new DateOnly(1980, 6, 14),
+                morningShift.id,
+                Sex.Male,
+                Position.Chef
+            );
 
-            var employee4 = new Employee
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                name = "Marija",
-                surname = "Maric",
-                birthDay = new DateOnly(1992, 7, 18),
-                sex = Sex.Female,
-                position = Position.Receptionist,
-                shiftId = afternoonShift.id
-            };
+            var employee4 = new Employee(
+                "Marija",
+                "Maric",
+                new DateOnly(1992, 7, 18),
+                afternoonShift.id,
+                Sex.Female,
+                Position.Receptionist
+            );
 
-            var employee5 = new Employee
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                name = "Ivana",
-                surname = "Jukic",
-                birthDay = new DateOnly(1988, 11, 22),
-                sex = Sex.Female,
-                position = Position.Valet,
-                shiftId = afternoonShift.id
-            };
+            var employee5 = new Employee(
+                "Ivana",
+                "Jukic",
+                new DateOnly(1988, 11, 22),
+                afternoonShift.id,
+                Sex.Female,
+                Position.Valet
+            );
 
-            var employee6 = new Employee
-            {
-                id = Guid.NewGuid(),
-                creationDate = DateTime.Now,
-                updateTime = DateTime.Now,
-                name = "Josip",
-                surname = "Kovacevic",
-                birthDay = new DateOnly(1982, 9, 3),
-                sex = Sex.Male,
-                position = Position.Chef,
-                shiftId = afternoonShift.id
-            };
+            var employee6 = new Employee(
+                "Josip",
+                "Kovacevic",
+                new DateOnly(1982, 9, 3),
+                afternoonShift.id,
+                Sex.Male,
+                Position.Chef
+            );
 
             hotelManager.employees.AddRange(new[]
             {
@@ -1379,7 +1347,7 @@ namespace Hotel
             }
         }
 
-        static void StaffMenu()
+        static void StaffMenu(HotelManager hotelManager)
         {
             Console.WriteLine("1 - Prikaz svih smjena");
             Console.WriteLine("2 - Kreiranje nove smjene");
@@ -1394,17 +1362,236 @@ namespace Hotel
                 Console.Write("\n");
                 if (user_input == "1")
                 {
+                    if (hotelManager.shifts.Count == 0)
+                    {
+                        Console.WriteLine("Nema evidentiranih smjena!\n");
+                        continue;
+                    }
 
+                    foreach (var shift in hotelManager.shifts.OrderBy(s => s.date))
+                    {
+                        string shiftName = shift.type switch
+                        {
+                            ShiftType.Morning => "Jutarnja",
+                            ShiftType.Afternoon => "Popodnevna",
+                            _ => "Nepoznata"
+                        };
+
+                        Console.WriteLine($"\nSmjena: {shiftName} {shift.date}");
+                        var employeesInShift = hotelManager.employees
+                            .Where(e => e.shiftId == shift.id)
+                            .ToList();
+
+                        if (employeesInShift.Count == 0)
+                        {
+                            Console.WriteLine("Nema zaposlenika u ovoj smjeni!\n");
+                            continue;
+                        }
+
+                        foreach (var employee in employeesInShift)
+                        {
+                            string positionName = employee.position switch
+                            {
+                                Position.Receptionist => employee.sex == Sex.Male ? "Recepcionar" : "Recepcionarka",
+                                Position.Valet => employee.sex == Sex.Male ? "Sobar" : "Sobarica",
+                                Position.Chef => employee.sex == Sex.Male ? "Kuhar" : "Kuharica",
+                                _ => "Nepoznata pozicija"
+                            };
+
+                            Console.WriteLine(
+                                $"\t{positionName}: {employee.name} {employee.surname} ({employee.birthDay.Year})"
+                            );
+                        }
+                    }
+
+                    Console.Write("\n");
                 }
 
                 else if (user_input == "2")
                 {
+                    Console.Write("Unesite datum smjene (YYYY-MM-DD): ");
+                    if (!DateOnly.TryParse(Console.ReadLine(), out DateOnly shiftDate))
+                    {
+                        Console.WriteLine("Neispravan datum!\n");
+                        continue;
+                    }
 
+                    Console.WriteLine("\nOdaberite tip smjene:");
+                    Console.WriteLine("1. Jutarnja");
+                    Console.WriteLine("2. Popodnevna");
+
+                    Console.Write("Odabir: ");
+
+                    if (!int.TryParse(Console.ReadLine(), out int shiftChoice) ||
+                        shiftChoice < 1 || shiftChoice > 2)
+                    {
+                        Console.WriteLine("Neispravan odabir!\n");
+                        continue;
+                    }
+
+                    ShiftType shiftType = shiftChoice == 1
+                        ? ShiftType.Morning
+                        : ShiftType.Afternoon;
+
+                    List<Employee> selectedEmployees = new();
+
+                    var positions = new[]
+                    {
+                        (Position.Receptionist, 1, "recepcionara"),
+                        (Position.Valet, 2, "sobara/sobarice"),
+                        (Position.Chef, 1, "kuhara")
+                    };
+
+                    foreach (var (position, count, name) in positions)
+                    {
+                        for (int i = 0; i < count; i++)
+                        {
+                            var availableEmployees = hotelManager.employees
+                                .Where(e =>
+                                    e.position == position &&
+                                    e.shiftId == Guid.Empty &&
+                                    !selectedEmployees.Contains(e))
+                                .ToList();
+
+                            if (availableEmployees.Count == 0)
+                            {
+                                Console.WriteLine($"Nema dovoljno dostupnih zaposlenika za poziciju: {name}!\n");
+                                continue;
+                            }
+
+                            for (int j = 0; j < availableEmployees.Count; j++)
+                            {
+                                var employee = availableEmployees[j];
+
+                                string positionName = employee.position switch
+                                {
+                                    Position.Receptionist => employee.sex == Sex.Male ? "Recepcionar" : "Recepcionarka",
+                                    Position.Valet => employee.sex == Sex.Male ? "Sobar" : "Sobarica",
+                                    Position.Chef => employee.sex == Sex.Male ? "Kuhar" : "Kuharica",
+                                    _ => "Nepoznato"
+                                };
+
+                                Console.WriteLine(
+                                    $"{j + 1}. {positionName}: {employee.name} {employee.surname} ({employee.birthDay.Year})");
+                            }
+
+                            Console.Write("Odaberite zaposlenika: ");
+                            if (!int.TryParse(Console.ReadLine(), out int choice) ||
+                                choice < 1 || choice > availableEmployees.Count)
+                            {
+                                Console.WriteLine("Neispravan odabir!\n");
+                                return;
+                            }
+
+                            selectedEmployees.Add(availableEmployees[choice - 1]);
+                        }
+                    }
+
+                    Shift newShift = new Shift(shiftType, shiftDate);
+                    hotelManager.shifts.Add(newShift);
+
+                    foreach (var employee in selectedEmployees)
+                    {
+                        employee.shiftId = newShift.id;
+                        employee.updateTime = DateTime.Now;
+                    }
+
+                    Console.WriteLine("\nSmjena je uspješno kreirana!\n");
                 }
 
                 else if (user_input == "3")
                 {
+                    Console.Write("Unesite ime: ");
+                    string name = Console.ReadLine();
 
+                    Console.Write("Unesite prezime: ");
+                    string surname = Console.ReadLine();
+
+                    Console.Write("Unesite datum rođenja: ");
+                    string date_string = Console.ReadLine();
+
+                    Console.Write("Unesite spol: ");
+                    string sex_string = Console.ReadLine();
+
+                    Console.Write("Unesite position: ");
+                    string position_string = Console.ReadLine();
+
+                    Console.Write("Potvrdite radnju (y ili n): ");
+                    string confirmation = Console.ReadLine();
+
+                    if (confirmation != "y" && confirmation != "yes")
+                    {
+                        Console.WriteLine("Odustajem...\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(name))
+                    {
+                        Console.WriteLine("Ime ne može biti prazno!\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(surname))
+                    {
+                        Console.WriteLine("Prezime ne može biti prazno!\n");
+                        continue;
+                    }
+
+                    if (!DateOnly.TryParseExact(date_string, "yyyy-MM-dd", out DateOnly date))
+                    {
+                        Console.WriteLine("Točan oblik datuma je YYYY-MM-DD!\n");
+                        continue;
+                    }
+
+                    if (date >= DateOnly.FromDateTime(DateTime.Today))
+                    {
+                        Console.WriteLine("Datum rođenja mora biti u prošlosti!\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(sex_string))
+                    {
+                        Console.WriteLine("Email ne može biti prazan!\n");
+                        continue;
+                    }
+
+                    if (sex_string != "m".ToLower() && sex_string != "z".ToLower() && sex_string != "ž".ToLower())
+                    {
+                        Console.WriteLine("Krivi spol!\n");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(position_string))
+                    {
+                        Console.WriteLine("Pozicija ne može biti prazna!\n");
+                        continue;
+                    }
+
+                    if (!new[] {"recepcionar", "recepcionarka", "sobar", "sobarica", "kuhar", "kuharica"}.Contains(position_string.ToLower()))
+                    {
+                        Console.WriteLine("Pozicija ne postoji!\n");
+                        continue;
+                    }
+
+                    Sex sex = sex_string switch
+                    {
+                        "m" => Sex.Male,
+                        "z" or "ž" => Sex.Female,
+                        _ => Sex.Female
+                    };
+
+                    Position position = position_string switch
+                    {
+                        "recepcionar" or "recepcionarka" => Position.Receptionist,
+                        "sobar" or "sobarka" => Position.Valet,
+                        "kuhar" or "kuharica" => Position.Chef,
+                        _ => Position.Receptionist
+                    };
+
+                    Employee employee = new Employee(name, surname, date, Guid.Empty, sex, position);
+                    hotelManager.employees.Add(employee);
+
+                    Console.WriteLine("Zaposlenik uspješno dodan!\n");
                 }
 
                 else if (user_input == "4")
@@ -1450,7 +1637,7 @@ namespace Hotel
 
                 else if (user_input == "4")
                 {
-                    StaffMenu();
+                    StaffMenu(hotelManager);
                 }
 
                 else if (user_input == "5")
@@ -1469,6 +1656,8 @@ namespace Hotel
         {
             HotelManager hotelManager = new HotelManager();
             GenerateTestData(hotelManager);
+
+            hotelManager.UpdateExpiredReservations();
 
             Console.WriteLine("Upravitelj hotela");
             MainMenu(hotelManager);

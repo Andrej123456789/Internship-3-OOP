@@ -17,5 +17,15 @@ namespace Hotel.Objects
         public DateTime updateTime { get; set; }
         public ShiftType type { get; set; }
         public DateOnly date { get; set; }
+
+        public Shift(ShiftType type, DateOnly date)
+        {
+            id = Guid.NewGuid();
+            creationDate = DateTime.Now;
+            updateTime = DateTime.Now;
+
+            this.type = type;
+            this.date = date;
+        }
     }
 }

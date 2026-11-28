@@ -94,5 +94,20 @@ namespace Hotel
                 .OrderBy(r => r.firstDay)
                 .ToList();
         }
+
+        public void UpdateExpiredReservations()
+        {
+            DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+
+            foreach (var reservation in reserations)
+            {
+                if (reservation.status == Status.Confirmed &&
+                    reservation.lastDay <= today)
+                {
+                    reservation.status = Status.Completed;
+                    reservation.updateTime = DateTime.Now;
+                }
+            }
+        }
     }
 }
