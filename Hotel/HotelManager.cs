@@ -18,16 +18,6 @@ namespace Hotel
             return guests.FirstOrDefault(g => g.id == guestId);
         }
 
-        public Guest? LoginGuest(string email, string password)
-        {
-            return guests.FirstOrDefault(g => g.email == email && g.password == password);
-        }
-
-        public bool EmailExists(string email)
-        {
-            return guests.Any(g => g.email == email);
-        }
-
         public Room? FindRoom(Guid roomId)
         {
             return rooms.FirstOrDefault(r => r.id == roomId);
